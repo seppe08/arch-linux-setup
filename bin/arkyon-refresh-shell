@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# arkyon:summary=Reset shell.json to Arkyon defaults
+# arkyon:examples=arkyon refresh shell
+
+set -euo pipefail
+
+arkyon-refresh-config arkyon/shell.json
+arkyon-bar defaults
+
+arkyon-restart-shell

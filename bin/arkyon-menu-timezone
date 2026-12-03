@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# arkyon:summary=Select and set the system timezone
+# arkyon:group=menu
+# arkyon:name=timezone
+
+set -e
+
+timezone=$(timedatectl list-timezones | arkyon-menu-select "$(arkyon-i18n timezone.setTitle)" -- --width 520 --maxheight 520) || exit 1
+sudo timedatectl set-timezone "$timezone"
+arkyon-shell -q arkyon.clock refresh
+arkyon-notification-send "$(arkyon-i18n timezone.changed "$timezone")"

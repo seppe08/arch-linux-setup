@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# arkyon:summary=Launch a terminal in the active terminal's current directory
+# arkyon:args=[--pid=<terminal-pid>] [command...]
+
+pid=""
+if [[ ${1:-} == --pid=* ]]; then
+  pid=${1#--pid=}
+  shift
+fi
+
+exec setsid uwsm-app -- xdg-terminal-exec --dir="$(arkyon-cmd-terminal-cwd "$pid")" "$@"

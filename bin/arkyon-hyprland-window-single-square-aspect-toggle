@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# arkyon:summary=Toggle single-window square aspect ratio.
+
+case $(arkyon-hyprland-toggle single-window-aspect-ratio) in
+  on) arkyon-notification-send -g  "$(arkyon-i18n window.squareOn)" ;;
+  off) arkyon-notification-send -g  "$(arkyon-i18n window.squareOff)" ;;
+esac

@@ -1,0 +1,22 @@
+#!/bin/bash
+
+export ARKYON_PATH="${ARKYON_PATH:-/usr/share/arkyon}"
+
+# arkyon:summary=Show which theme is styling the Plymouth boot screen
+# arkyon:examples=arkyon plymouth current
+
+# arkyon-plymouth-set installs the theme's unlock.png as a byte-for-byte
+# copy of logo.png, so matching it back identifies the current theme.
+installed_logo=/usr/share/plymouth/themes/arkyon/logo.png
+
+if cmp -s "$ARKYON_PATH/default/plymouth/logo.png" "$installed_logo"; then
+  echo default
+  exit
+fi
+
+arkyon-plymouth-list | while read -r name; do
+  if cmp -s "$(arkyon-theme-dir "$name")/unlock.png" "$installed_logo"; then
+    echo "$name"
+    exit
+  fi
+done

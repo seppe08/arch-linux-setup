@@ -1,0 +1,30 @@
+#!/bin/bash
+
+export ARKYON_PATH="${ARKYON_PATH:-/usr/share/arkyon}"
+
+# arkyon:summary=Print the installed Arkyon version
+
+arkyon_path=${ARKYON_PATH:-/usr/share/arkyon}
+arkyon_path=${arkyon_path%/}
+
+if [[ $arkyon_path != "/usr/share/arkyon" ]]; then
+  hash=$(git -C "$arkyon_path" rev-parse --short HEAD 2>/dev/null || true)
+
+  if [[ -n $hash ]]; then
+    echo "dev ($hash)"
+  else
+    echo "dev"
+  fi
+
+  exit 0
+fi
+
+# The edge channel installs arkyon-dev instead of arkyon, so check both.
+for package in arkyon-dev arkyon; do
+  version=$(pacman -Q "$package" 2>/dev/null | awk '{ print $2 }')
+  [[ -n $version ]] && break
+done
+
+[[ -n $version ]] || exit 1
+
+echo "$version"

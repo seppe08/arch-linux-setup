@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# arkyon:summary=Toggle mirroring theme changes to and from your herdr machines
+
+arkyon-toggle herdr-theme-sync
+
+if arkyon-toggle-enabled herdr-theme-sync; then
+  arkyon-notification-send -g 󰸌 "$(arkyon-i18n themeSync.enabled)"
+else
+  arkyon-notification-send -g 󰸌 "$(arkyon-i18n themeSync.disabled)"
+fi

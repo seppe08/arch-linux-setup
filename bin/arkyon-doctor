@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Arkyon: System health & diagnostics summary.
+
+set -euo pipefail
+
+echo "==> Arkyon Doctor"
+if [[ -f /etc/arkyon-release ]]; then
+    echo "Release  : $(cat /etc/arkyon-release)"
+fi
+echo "Kernel   : $(uname -r)"
+echo "Session  : ${XDG_CURRENT_DESKTOP:-unknown} (${XDG_SESSION_TYPE:-tty})"
+echo
+
+echo "==> Failed Systemd Units"
+systemctl --failed --no-pager || true
+echo
+
+echo "==> Root Filesystem Usage"
+df -h / /boot /efi 2>/dev/null | awk 'NR==1 || !seen[$1]++'
+echo
+
+echo "==> Swap / ZRAM"
+swapon --show || true
+echo
+
+if command -v arch-health-agent >/dev/null 2>&1; then
+    echo "==> Health Agent Check"
+    arch-health-agent --once || true
+fi

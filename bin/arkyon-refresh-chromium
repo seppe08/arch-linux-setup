@@ -1,0 +1,29 @@
+#!/bin/bash
+
+# arkyon:summary=Refresh the ~/.config/chromium-flags.conf file from the Arkyon defaults.
+
+CONFIG_FILE="$HOME/.config/chromium-flags.conf"
+INSTALL_GOOGLE_ACCOUNTS=false
+
+# Check if google accounts were installed
+if [[ -f $CONFIG_FILE ]] && \
+  grep -q -- "--oauth2-client-id" "$CONFIG_FILE" && \
+  grep -q -- "--oauth2-client-secret" "$CONFIG_FILE"; then
+  INSTALL_GOOGLE_ACCOUNTS=true
+fi
+
+# Refresh the Chromium configuration
+arkyon-refresh-config chromium-flags.conf
+
+# Install/refresh the native messaging hosts used by the bundled extensions
+arkyon-install-chromium-copy-url
+arkyon-install-chromium-ytdlp
+
+# Re-install Google accounts if previously configured
+if [[ $INSTALL_GOOGLE_ACCOUNTS == "true" ]]; then
+  arkyon-install-chromium-google-account
+fi
+
+# Put the Snapdragon video decoding settings back. Last, so a failure here is
+# the command's result.
+arkyon-install-video-decode

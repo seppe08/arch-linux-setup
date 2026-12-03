@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="188" viewBox="0 0 800 188">
+  <defs>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7aa2f7"/>
+      <stop offset="55%" stop-color="#9ece6a"/>
+      <stop offset="100%" stop-color="#7dcfff"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="188" fill="none"/>
+  <g transform="translate(54,32)">
+    <polygon points="62,6 116,118 92,118 62,52 32,118 8,118" fill="url(#accent)"/>
+    <polygon points="62,72 80,108 44,108" fill="#c0caf5"/>
+  </g>
+  <text x="206" y="122" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="92" letter-spacing="14" fill="#c0caf5">ARKYON</text>
+</svg>

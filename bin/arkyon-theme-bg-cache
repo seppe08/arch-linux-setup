@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# arkyon:summary=Cache background switcher thumbnails for the current theme
+
+theme_name=$(cat "$HOME/.local/state/arkyon/current/theme.name" 2>/dev/null)
+
+arkyon-menu-images \
+  --cache-only \
+  "$HOME/.local/state/arkyon/current/theme/backgrounds" \
+  "$HOME/.config/arkyon/backgrounds/$theme_name"

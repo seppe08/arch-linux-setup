@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# arkyon:summary=Toggle the current weather panel
+
+arkyon-shell shell toggle arkyon.weather

@@ -1,0 +1,30 @@
+#!/bin/bash
+
+export ARKYON_PATH="${ARKYON_PATH:-/usr/share/arkyon}"
+
+# arkyon:summary=Edit, set, or reset About branding
+# arkyon:group=branding
+# arkyon:name=about
+# arkyon:args=<image|text|reset>
+# arkyon:examples=arkyon branding about image | arkyon branding about text | arkyon branding about reset
+
+set -euo pipefail
+
+case "${1:-}" in
+image)
+  image=$(arkyon-file-select --title "$(arkyon-i18n branding.pickAboutImage)" --extensions "png svg")
+  if arkyon-transcode-ascii "$image" ~/.config/arkyon/branding/about.txt --width 54 --height 26; then
+    arkyon-launch-about >/dev/null 2>&1
+  fi
+  ;;
+text)
+  arkyon-launch-editor ~/.config/arkyon/branding/about.txt >/dev/null 2>&1 && arkyon-launch-about >/dev/null 2>&1
+  ;;
+reset)
+  cp "$ARKYON_PATH/icon.txt" ~/.config/arkyon/branding/about.txt && arkyon-launch-about >/dev/null 2>&1
+  ;;
+*)
+  echo "Usage: arkyon-branding-about <image|text|reset>" >&2
+  exit 1
+  ;;
+esac

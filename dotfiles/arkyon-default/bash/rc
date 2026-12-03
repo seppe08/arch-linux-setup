@@ -1,0 +1,7 @@
+: "${ARKYON_PATH:=/usr/share/arkyon}"
+source "$ARKYON_PATH/default/bash/envs"
+source "$ARKYON_PATH/default/bash/shell"
+source "$ARKYON_PATH/default/bash/aliases"
+source "$ARKYON_PATH/default/bash/functions"
+source "$ARKYON_PATH/default/bash/init"
+[[ $- == *i* ]] && bind -f "$ARKYON_PATH/default/bash/inputrc"

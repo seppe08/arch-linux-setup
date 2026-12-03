@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# arkyon:summary=Wake displays and restore brightness after idle
+# arkyon:group=system
+# arkyon:name=wake
+# arkyon:examples=arkyon system wake
+
+arkyon-brightness-display on
+arkyon-brightness-keyboard restore
+arkyon-hyprland-monitor-clamshell >/dev/null 2>&1 || true

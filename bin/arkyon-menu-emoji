@@ -1,0 +1,6 @@
+#!/bin/bash
+# arkyon:summary=Launch emojis
+# arkyon:group=menu
+# arkyon:examples=arkyon menu emoji
+
+arkyon-shell shell toggle arkyon.emojis

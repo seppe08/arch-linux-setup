@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# arkyon:summary=Enable, disable, or toggle the touch functionality of the screen
+# arkyon:args=[on|off|toggle]
+
+exec arkyon-toggle-input-device touchscreen "${1:-toggle}"

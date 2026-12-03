@@ -1,0 +1,20 @@
+#!/bin/bash
+
+export ARKYON_PATH="${ARKYON_PATH:-/usr/share/arkyon}"
+
+# arkyon:summary=Print the directory holding a theme, preferring a user-installed copy
+# arkyon:args=<theme-name>
+# arkyon:examples=arkyon theme dir tokyo-night
+
+theme="${1:-}"
+
+if [[ -z $theme ]]; then
+  echo "Usage: arkyon-theme-dir <theme-name>" >&2
+  exit 1
+fi
+
+if [[ -d $HOME/.config/arkyon/themes/$theme ]]; then
+  echo "$HOME/.config/arkyon/themes/$theme"
+else
+  echo "$ARKYON_PATH/themes/$theme"
+fi

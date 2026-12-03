@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# arkyon:summary=Open a config file in the user's editor and surface a toast
+# arkyon:args=<path>
+# arkyon:examples=arkyon launch config-editor ~/.config/hypr/hyprland.lua
+
+path="${1-}"
+
+if [[ -z $path ]]; then
+  echo "Usage: arkyon-launch-config-editor <path>" >&2
+  exit 1
+fi
+
+arkyon-notification-send -u low "$(arkyon-i18n config.editing)" "$path"
+exec arkyon-launch-editor "$path"

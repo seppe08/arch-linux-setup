@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# arkyon:summary=Apply the current theme keyboard color to supported keyboards
+# arkyon:hidden=true
+
+arkyon-theme-set-keyboard-asus-rog
+arkyon-theme-set-keyboard-f16

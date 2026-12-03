@@ -1,0 +1,78 @@
+#!/bin/bash
+
+# arkyon:summary=Enable, disable, toggle, or recover the internal laptop display
+# arkyon:args=<on|off|toggle|recover>
+
+TOGGLE="internal-monitor-disable"
+TOGGLE_FLAG="$HOME/.local/state/arkyon/toggles/hypr/$TOGGLE.lua"
+MIRROR_TOGGLE="internal-monitor-mirror"
+
+INTERNAL=$(arkyon-hyprland-monitor-laptop)
+
+wake() {
+  hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' >/dev/null 2>&1 || true
+}
+
+on() {
+  if arkyon-hyprland-toggle-enabled $TOGGLE; then
+    arkyon-hyprland-toggle $TOGGLE off
+    arkyon-notification-send -g 󰍹 "$(arkyon-i18n monitor.laptopEnabled)"
+  fi
+
+  wake
+}
+
+off() {
+  if [[ -z $INTERNAL ]]; then
+    arkyon-notification-send -g 󰍹 "$(arkyon-i18n monitor.noLaptopDisplay)"
+    exit 1
+  fi
+
+  # The name is written into generated Lua below, so only a plain connector
+  # name may pass; anything else could execute on the next reload.
+  if [[ ! $INTERNAL =~ ^[A-Za-z0-9._-]+$ ]]; then
+    arkyon-notification-send -g 󰍹 "$(arkyon-i18n monitor.unsafeName)"
+    exit 1
+  fi
+
+  if ! arkyon-hyprland-monitor-external-active; then
+    arkyon-notification-send -g 󰍹 "$(arkyon-i18n monitor.onlyDisplay)"
+    exit 1
+  fi
+
+  if arkyon-hyprland-toggle-disabled $TOGGLE && arkyon-hyprland-toggle-disabled $MIRROR_TOGGLE; then
+    printf 'hl.monitor({ output = "%s", disabled = true })\n' "$INTERNAL" >"$TOGGLE_FLAG"
+    arkyon-notification-send -g 󰍹 "$(arkyon-i18n monitor.laptopDisabled)"
+    arkyon-restart-hyprctl
+  fi
+}
+
+recover() {
+  # Runs from the clamshell watcher every few seconds, so it must be a no-op
+  # unless it actually re-enables a display: an unconditional wake here undoes
+  # lock-screen blanking and races the resume modeset into a visible flash.
+  arkyon-hyprland-monitor-external-active && return 0
+  arkyon-hyprland-toggle-enabled $TOGGLE || return 0
+
+  arkyon-hyprland-toggle $TOGGLE off
+  wake
+}
+
+toggle() {
+  if arkyon-hyprland-toggle-enabled $TOGGLE; then
+    on
+  else
+    off
+  fi
+}
+
+case "$1" in
+  on) on ;;
+  off) off ;;
+  toggle) toggle ;;
+  recover) recover ;;
+  *)
+    echo "Usage: $(basename "$0") {on|off|toggle|recover}" >&2
+    exit 1
+    ;;
+esac

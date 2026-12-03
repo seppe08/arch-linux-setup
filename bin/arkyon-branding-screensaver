@@ -1,0 +1,30 @@
+#!/bin/bash
+
+export ARKYON_PATH="${ARKYON_PATH:-/usr/share/arkyon}"
+
+# arkyon:summary=Edit, set, or reset screensaver branding
+# arkyon:group=branding
+# arkyon:name=screensaver
+# arkyon:args=<image|text|reset>
+# arkyon:examples=arkyon branding screensaver image | arkyon branding screensaver text | arkyon branding screensaver reset
+
+set -euo pipefail
+
+case "${1:-}" in
+image)
+  image=$(arkyon-file-select --title "$(arkyon-i18n branding.pickScreensaverImage)" --extensions "png svg")
+  if arkyon-transcode-ascii "$image" ~/.config/arkyon/branding/screensaver.txt; then
+    arkyon-launch-screensaver force >/dev/null 2>&1
+  fi
+  ;;
+text)
+  arkyon-launch-editor ~/.config/arkyon/branding/screensaver.txt >/dev/null 2>&1 && arkyon-launch-screensaver force >/dev/null 2>&1
+  ;;
+reset)
+  cp "$ARKYON_PATH/logo.txt" ~/.config/arkyon/branding/screensaver.txt && arkyon-launch-screensaver force >/dev/null 2>&1
+  ;;
+*)
+  echo "Usage: arkyon-branding-screensaver <image|text|reset>" >&2
+  exit 1
+  ;;
+esac

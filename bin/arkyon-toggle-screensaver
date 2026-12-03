@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# arkyon:summary=Toggle screensaver availability
+
+arkyon-toggle screensaver-off
+
+if arkyon-toggle-enabled screensaver-off; then
+  arkyon-notification-send -g 󱄄 "$(arkyon-i18n screensaver.disabled)"
+else
+  arkyon-notification-send -g 󱄄 "$(arkyon-i18n screensaver.enabled)"
+fi

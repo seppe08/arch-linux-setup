@@ -1,0 +1,45 @@
+#!/bin/bash
+
+# arkyon:summary=Run the Arkyon terminal screensaver animation
+
+screensaver_in_focus() {
+  hyprctl activewindow -j | jq -e '.class == "org.arkyon.screensaver"' >/dev/null 2>&1
+}
+
+exit_screensaver() {
+  hyprctl keyword cursor:invisible false &>/dev/null || true
+  stty echo 2>/dev/null || true
+  printf '\033[?25h\033[0m\n'
+  exit 0
+}
+
+trap exit_screensaver SIGINT SIGTERM SIGHUP SIGQUIT
+printf '\033]11;rgb:1a/1b/26\007\033[?25l'
+stty -echo 2>/dev/null || true
+hyprctl keyword cursor:invisible true &>/dev/null || true
+
+LOGO_FILE="${HOME}/.config/arkyon/branding/screensaver.txt"
+[[ -f $LOGO_FILE ]] || LOGO_FILE="${ARKYON_PATH:-/usr/share/arkyon}/logo.txt"
+
+mapfile -t LINES_ARR < "$LOGO_FILE"
+COLORS=('\033[34m' '\033[36m' '\033[32m' '\033[35m')
+idx=0
+while true; do
+  read -r rows cols < <(stty size 2>/dev/null || echo "24 80")
+  top=$(( (rows - ${#LINES_ARR[@]}) / 2 ))
+  (( top < 1 )) && top=1
+  maxw=0
+  for l in "${LINES_ARR[@]}"; do (( ${#l} > maxw )) && maxw=${#l}; done
+  left=$(( (cols - maxw) / 2 + 1 ))
+  (( left < 1 )) && left=1
+  printf '\033[H\033[2J%b' "${COLORS[$idx]}"
+  r=$top
+  for l in "${LINES_ARR[@]}"; do
+    printf '\033[%d;%dH%s' "$r" "$left" "$l"
+    (( r++ ))
+  done
+  idx=$(( (idx + 1) % ${#COLORS[@]} ))
+  if read -rn1 -t 0.6 || ! screensaver_in_focus; then
+    exit_screensaver
+  fi
+done

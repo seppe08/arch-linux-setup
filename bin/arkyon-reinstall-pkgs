@@ -1,0 +1,27 @@
+#!/bin/bash
+
+export ARKYON_PATH="${ARKYON_PATH:-/usr/share/arkyon}"
+
+# arkyon:summary=Reinstall all default Arkyon packages from the stable channel, or on Apple Silicon the edge channel
+# arkyon:requires-sudo=true
+
+set -e
+
+# Reinstall all default Arkyon packages from the platform's default channel
+# (stable, or edge on Apple Silicon) and downgrade any packages that are too new.
+
+# Set the package repository to the platform's default channel
+source "$ARKYON_PATH/install/helpers/pacman.sh"
+platform=$(arkyon-hw-platform)
+channel=$(arkyon_pacman_default_channel "$platform")
+arkyon-refresh-pacman "$channel"
+
+# Downgrade any packages to that channel's setup
+arkyon-update-pacman -Suu --noconfirm
+
+# Ensure this platform's default packages are installed
+default_packages=$(arkyon-pkg-defaults)
+mapfile -t packages <<<"$default_packages"
+# --ask 4 accepts removing a stock package a default replaces, such as
+# power-profiles-daemon for arkyon-power-profiles-daemon.
+arkyon-update-pacman -Syu --noconfirm --ask 4 --needed "${packages[@]}"

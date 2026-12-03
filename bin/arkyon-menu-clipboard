@@ -1,0 +1,6 @@
+#!/bin/bash
+# arkyon:summary=Launch the clipboard manager
+# arkyon:group=menu
+# arkyon:examples=arkyon menu clipboard
+
+arkyon-shell shell toggle arkyon.clipboard

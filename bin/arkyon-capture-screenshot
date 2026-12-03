@@ -1,0 +1,51 @@
+#!/bin/bash
+
+# arkyon:summary=Take a screenshot using grim + slurp
+# arkyon:group=capture
+# arkyon:args=[region|windows|fullscreen|smart] [copy|save]
+# arkyon:examples=arkyon screenshot | arkyon capture screenshot region
+# arkyon:aliases=arkyon screenshot
+
+[[ -f ~/.config/user-dirs.dirs ]] && source ~/.config/user-dirs.dirs
+OUTPUT_DIR="${ARKYON_SCREENSHOT_DIR:-${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots}"
+mkdir -p "$OUTPUT_DIR"
+
+MODE="region"
+ACTION="both"
+for arg in "$@"; do
+  case "$arg" in
+    region|windows|fullscreen|smart) MODE="$arg" ;;
+    copy) ACTION="copy" ;;
+    save) ACTION="save" ;;
+  esac
+done
+
+FILE="$OUTPUT_DIR/screenshot-$(date +'%Y%m%d-%H%M%S').png"
+
+case "$MODE" in
+  fullscreen)
+    grim "$FILE"
+    ;;
+  windows)
+    GEOM=$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' 2>/dev/null || true)
+    if [[ -n $GEOM && $GEOM != "null,null nullxnull" ]]; then
+      grim -g "$GEOM" "$FILE"
+    else
+      grim "$FILE"
+    fi
+    ;;
+  *)
+    GEOM=$(slurp 2>/dev/null) || exit 0
+    grim -g "$GEOM" "$FILE"
+    ;;
+esac
+
+if [[ $ACTION == "copy" || $ACTION == "both" ]]; then
+  wl-copy < "$FILE" 2>/dev/null || true
+fi
+if [[ $ACTION == "copy" ]]; then
+  rm -f "$FILE"
+  command -v arkyon-notification-send >/dev/null 2>&1 && arkyon-notification-send "Screenshot" "Copied to clipboard" -t 2000 || true
+else
+  command -v arkyon-notification-send >/dev/null 2>&1 && arkyon-notification-send "Screenshot saved" "$FILE" -t 3000 || true
+fi

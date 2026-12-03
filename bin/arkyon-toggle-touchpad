@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# arkyon:summary=Enable, disable, or toggle the touchpad
+# arkyon:args=[on|off|toggle]
+
+exec arkyon-toggle-input-device touchpad "${1:-toggle}"

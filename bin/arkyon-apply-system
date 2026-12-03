@@ -1,0 +1,102 @@
+#!/bin/bash
+
+# arkyon:summary=Apply Arkyon system setup in the installed target
+# arkyon:group=apply
+# arkyon:requires-sudo=true
+# arkyon:examples=arkyon apply system --install-user dhh --first-install
+# arkyon:hidden=true
+
+set -euo pipefail
+
+usage() {
+  cat <<USAGE
+Usage: arkyon apply system --install-user USER [--first-install|--upgrade]
+       arkyon apply system --defer-provisioning --first-install
+
+Runs root-owned Arkyon system setup. The ISO calls this in the target chroot
+after packages are installed and the target user exists. It also calls
+arkyon-apply-hardware, so hardware setup cannot be accidentally skipped.
+
+--defer-provisioning runs without an install user: deferred-provisioning installs create the user at
+first boot, so scripts that grant group memberships record them in
+/var/lib/arkyon/provisioning/groups instead of calling usermod.
+USAGE
+}
+
+install_user="${ARKYON_INSTALL_USER:-}"
+first_install=0
+upgrade=0
+defer_provisioning=0
+
+while (($#)); do
+  case "$1" in
+    --install-user)
+      install_user="${2:-}"
+      shift 2
+      ;;
+    --defer-provisioning)
+      defer_provisioning=1
+      shift
+      ;;
+    --first-install)
+      first_install=1
+      shift
+      ;;
+    --upgrade)
+      upgrade=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+if (( EUID != 0 )); then
+  echo "Error: arkyon-apply-system must run as root" >&2
+  exit 1
+fi
+
+if (( defer_provisioning )); then
+  install_user=""
+else
+  if [[ -z $install_user || $install_user == "root" ]]; then
+    echo "Error: --install-user must name the target non-root user" >&2
+    exit 1
+  fi
+
+  if ! getent passwd "$install_user" >/dev/null; then
+    echo "Error: user '$install_user' does not exist" >&2
+    exit 1
+  fi
+fi
+
+export ARKYON_INSTALL_USER="$install_user"
+export ARKYON_FIRST_INSTALL="$first_install"
+export ARKYON_UPGRADE="$upgrade"
+export ARKYON_PATH="${ARKYON_PATH:-/usr/share/arkyon}"
+export ARKYON_INSTALL="${ARKYON_INSTALL:-$ARKYON_PATH/install}"
+export ARKYON_INSTALL_LOG_FILE="${ARKYON_INSTALL_LOG_FILE:-/var/log/arkyon-install.log}"
+export PATH="$ARKYON_PATH/bin:$PATH"
+
+source "$ARKYON_INSTALL/helpers/logging.sh"
+start_install_log
+
+source "$ARKYON_INSTALL/config/all.sh"
+
+if (( defer_provisioning )); then
+  arkyon-apply-hardware --defer-provisioning
+else
+  arkyon-apply-hardware --install-user "$install_user"
+fi
+
+source "$ARKYON_INSTALL/login/all.sh"
+source "$ARKYON_INSTALL/post-install/all.sh"
+
+stop_install_log

@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# arkyon:summary=Check if a Hyprland toggle is currently enabled.
+# arkyon:args=<flag-name>
+
+[[ -f "$HOME/.local/state/arkyon/toggles/hypr/$1.lua" ]]

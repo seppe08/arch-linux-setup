@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# arkyon:summary=Remove Tailscale and its bar plugin.
+# arkyon:requires-sudo=true
+
+tailscale down 2>/dev/null || true
+systemctl --user disable --now arkyon-tailscale-receive.service 2>/dev/null || true
+sudo systemctl disable --now tailscaled.service 2>/dev/null || true
+arkyon-plugin-disable arkyon.tailscale
+arkyon-webapp-remove "Tailscale" 2>/dev/null || true
+arkyon-pkg-drop tailscale
+
+echo ""
+echo "Tailscale has been removed."

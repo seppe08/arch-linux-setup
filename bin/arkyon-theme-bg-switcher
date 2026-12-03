@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# arkyon:summary=Open the Arkyon background switcher
+# arkyon:group=theme
+# arkyon:name=bg-switcher
+# arkyon:aliases=arkyon background
+
+theme_name=$(cat "$HOME/.local/state/arkyon/current/theme.name" 2>/dev/null)
+current_background=$(readlink -f "$HOME/.local/state/arkyon/current/background" 2>/dev/null)
+
+arkyon-menu-images \
+  --selected "$current_background" \
+  "$HOME/.local/state/arkyon/current/theme/backgrounds" \
+  "$HOME/.config/arkyon/backgrounds/$theme_name"

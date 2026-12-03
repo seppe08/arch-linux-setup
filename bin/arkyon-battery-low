@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# arkyon:summary=Send the low battery warning notification and run battery-low hooks.
+# arkyon:args=<percentage>
+# arkyon:hidden=true
+
+set -euo pipefail
+
+if (($# != 1)); then
+  echo "Usage: arkyon-battery-low <percentage>" >&2
+  exit 1
+fi
+
+level=$1
+
+arkyon-notification-send -g 󱐋 -u normal "$(arkyon-i18n battery.lowTitle)" "$(arkyon-i18n battery.lowBody "$level")" -i battery-caution -t 30000
+arkyon-hook battery-low "$level"

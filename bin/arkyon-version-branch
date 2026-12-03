@@ -1,0 +1,20 @@
+#!/bin/bash
+
+export ARKYON_PATH="${ARKYON_PATH:-/usr/share/arkyon}"
+
+# arkyon:summary=Print the active Arkyon dev-link git branch
+# arkyon:hidden=true
+
+arkyon_path=${ARKYON_PATH:-/usr/share/arkyon}
+arkyon_path=${arkyon_path%/}
+
+[[ $arkyon_path != "/usr/share/arkyon" ]] || exit 1
+
+branch=$(git -C "$arkyon_path" branch --show-current 2>/dev/null || true)
+if [[ -z $branch ]]; then
+  hash=$(git -C "$arkyon_path" rev-parse --short HEAD 2>/dev/null || true)
+  [[ -n $hash ]] || exit 1
+  branch="detached@$hash"
+fi
+
+echo "$branch"

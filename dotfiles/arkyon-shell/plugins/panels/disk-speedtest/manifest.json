@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "arkyon.disk-speedtest",
+  "name": "Disk speed test",
+  "version": "1.0.0",
+  "author": "Arkyon",
+  "description": "Live disk write and read speed dials. Summon with: arkyon-shell shell summon arkyon.disk-speedtest",
+  "kinds": [
+    "panel"
+  ],
+  "entryPoints": {
+    "panel": "Panel.qml"
+  }
+}

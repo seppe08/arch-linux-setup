@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# arkyon:summary=Check if a toggle is enabled (flag file exists)
+# arkyon:args=<flag-name>
+
+[[ -f "$HOME/.local/state/arkyon/toggles/$1" ]]

@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# arkyon:summary=Compatibility wrapper for arkyon-migrate-notify.
+# arkyon:hidden=true
+
+exec arkyon-migrate-notify "$@"

@@ -42,8 +42,8 @@ setup_firewall() {
 }
 
 setup_snapper() {
-    log_info "Configuring Snapper Btrfs snapshots + grub-btrfs..."
-    install_pacman_pkgs snapper snap-pac grub-btrfs inotify-tools
+    log_info "Configuring Snapper Btrfs snapshots (${BOOTLOADER:-limine})..."
+    install_pacman_pkgs snapper snap-pac inotify-tools
 
     if ! sudo snapper -c root list >/dev/null 2>&1; then
         log_info "Initializing Snapper 'root' configuration on /.snapshots..."
@@ -74,11 +74,19 @@ setup_snapper() {
 
     enable_now_system_services \
         snapper-timeline.timer \
-        snapper-cleanup.timer \
-        grub-btrfsd.service
+        snapper-cleanup.timer
 
-    log_info "Refreshing GRUB configuration..."
-    sudo grub-mkconfig -o /boot/grub/grub.cfg
+    if [[ "${BOOTLOADER:-limine}" == "grub" ]]; then
+        install_pacman_pkgs grub-btrfs
+        enable_now_system_services grub-btrfsd.service
+        log_info "Refreshing GRUB configuration..."
+        sudo grub-mkconfig -o /boot/grub/grub.cfg
+    fi
+
+    if ! sudo snapper -c root list | grep -q 'factory-baseline'; then
+        log_info "Creating initial 'factory-baseline' Btrfs snapshot..."
+        sudo snapper -c root create -t single -d "factory-baseline" || true
+    fi
 }
 
 setup_aur_helper() {
@@ -107,5 +115,12 @@ setup_aur_helper() {
 
 setup_system_services
 setup_firewall
-setup_snapper
 setup_aur_helper
+setup_snapper
+if [[ "${BOOTLOADER:-limine}" == "limine" && "${INSTALL_AUR:-true}" == "true" ]]; then
+    if command -v paru >/dev/null 2>&1; then
+        log_info "Installing optional Limine Snapper sync integration (limine-snapper-sync)..."
+        paru -S --needed --noconfirm limine-snapper-sync || \
+            log_warn "limine-snapper-sync unavailable; Snapper still manages snapshots under /.snapshots."
+    fi
+fi

@@ -1,12 +1,14 @@
-# ArchLinuxSetup
+# Arkyon (`ArchLinuxSetup`)
 
-Automated, start-to-finish Arch Linux installer and modern **Hyprland + Quickshell** desktop configuration tailored for an all-AMD laptop:
+Automated, start-to-finish Arch-based **Arkyon** installer and modern **Hyprland + Quickshell** desktop distribution tailored for an all-AMD laptop:
 
-- **CPU:** AMD Ryzen 7 7735HS (`amd-ucode`, `amd_pstate=active`, `power-profiles-daemon`)
-- **iGPU:** AMD Radeon 680M (`mesa`, `lib32-mesa`, `vulkan-radeon`, `lib32-vulkan-radeon`, `libva-utils`)
+- **CPU & GPU:** Universal x86_64 auto-detection (`amd-ucode` / `intel-ucode` + AMD `vulkan-radeon`, Intel `vulkan-intel` + `intel-media-driver`, NVIDIA `nvidia-open`, or QEMU/VM `mesa`), tuned for AMD Ryzen + Radeon 680M laptops (`amd_pstate=active`, `power-profiles-daemon`)
 - **RAM:** 16 GB (12 GB OS + 4 GB shared VRAM) tuned with `zram-generator` (8 GiB `zstd` compressed RAM swap)
-- **Storage:** 512 GB SSD on **Btrfs** (`zstd` compression, `noatime`, `discard=async`, `fstrim.timer`) with **Snapper + GRUB bootable snapshots**
-- **Desktop:** **Hyprland** (0.55+ Lua config) + unified **Quickshell** (QtQuick/QML bar, app launcher, clipboard picker, notification center + toasts, volume/brightness OSD, power menu) + `greetd`/`tuigreet`, `hyprlock`, `hypridle`, `swww`, `satty`
+- **Storage:** 512 GB SSD on **Btrfs** (`zstd` compression, `noatime`, `discard=async`, `fstrim.timer`) with optional **LUKS2 full-disk encryption** + **Snapper (`factory-baseline` + rollback)**
+- **Boot & Login:** **Limine** (default) or **GRUB** (`grub-btrfs`) + **Plymouth** graphical boot splash -> `greetd` auto-login straight into Hyprland `StartupCover` (with automatic `hyprlock` on login when LUKS is disabled, and `tuigreet` fallback on logout)
+- **Desktop:** **Hyprland** (0.55+ Lua config with tuned Bezier animations & `StartupCover`) + unified **Quickshell** (QtQuick/QML bar, app launcher, clipboard picker, notification center + toasts, volume/brightness OSD, power menu) + `hyprlock`, `hypridle`, `awww`, `satty`
+- **Unified Theme Engine:** 26 dark & light `colors.toml` palettes + matching bundled `backgrounds/default.png` wallpapers rendered via `arkyon theme set` across Quickshell, Hyprland, Alacritty, Starship, `btop`, `hyprlock`, Neovim, `awww`, and GTK light/dark modes
+- **Installer & Single-Stage ISO Builder:** `gum`-powered TUI wizard + progress dashboard (`./install.sh --dry-run` preview supported) and custom Arch ISO builder (`iso/build-iso.sh`) that pre-bakes `arkyon-root.sfs` for single-stage offline installation (plus `iso/test-iso.sh` QEMU UEFI runner)
 - **Default Apps:** Alacritty, Brave Browser (`brave-bin`), Bash + Starship, Nautilus, Loupe (Image Viewer), Neovim, VLC, File Roller
 - **Pre-configured Defaults:** Full XDG MIME associations (`~/.config/mimeapps.list`), `xdg-terminals.list` (`Alacritty.desktop`), `xdg-user-dirs`, Fontconfig weak fallback (`Inter` -> `Symbols Nerd Font` for icons only), GTK 3/4 + Qt5/Qt6 dark theme (`adw-gtk3-dark` + `Papirus-Dark`), and starter Neovim config (`~/.config/nvim/init.lua`)
 
@@ -16,16 +18,34 @@ Automated, start-to-finish Arch Linux installer and modern **Hyprland + Quickshe
 
 ```text
 ArchLinuxSetup/
-├── config.env                  # Editable install configuration (user, hostname, timezone, limits)
-├── install.sh                  # Stage 1 (Live ISO): GPT + Btrfs subvolumes, pacstrap, chroot
+├── config.env                  # Editable install configuration (user, hostname, bootloader, LUKS, theme)
+├── install.sh                  # Stage 1 (Live ISO): gum TUI wizard, GPT + optional LUKS2 + Btrfs, pacstrap, chroot
 ├── post-install.sh             # Stage 2 (First boot): system, hardware, Hyprland, Quickshell, dotfiles
+├── assets/logo.txt             # Centered ASCII banner for the TUI installer
+├── bin/
+│   ├── arkyon                  # Unified Arkyon CLI (`arkyon theme|menu|bar|snapshot|update|doctor|version`)
+│   ├── arkyon-theme-set        # Unified template theme engine (retints desktop, terminal, GTK, Neovim, Hyprlock)
+│   ├── arkyon-theme-list       # List all 26 dark & light themes with true-color swatches
+│   ├── arkyon-menu             # Interactive Arkyon TUI control menu
+│   ├── arkyon-bar              # Live bar style (`opaque|glassy|clear`) and position (`top|bottom`) CLI
+│   ├── arkyon-snapshot         # Snapper Btrfs snapshot helper (`list|create|rollback`)
+│   ├── arkyon-update           # Safe system upgrade + orphan cleanup + theme resync
+│   ├── arkyon-doctor           # System health & diagnostics check
+│   └── arkyon-about            # Arkyon system & theme summary card
+├── themes/<name>/colors.toml   # 26 Arkyon theme palettes (dark + light)
+├── templates/*.tpl             # App color/config templates rendered by arkyon-theme-set
+├── iso/
+│   ├── build-iso.sh            # Custom Arch ISO builder (mkarchiso + releng overlay)
+│   ├── test-iso.sh             # Boot built ISO in QEMU/KVM UEFI VM
+│   └── overlay/                # Live ISO autologin + Tokyo Night console entrypoint
 ├── scripts/
 │   ├── lib.sh                  # Shared logging, pacman/AUR, service, and file helpers
-│   ├── chroot.sh               # Chroot setup: locale, user, sudo, mkinitcpio, GRUB, Stage 2 hook
-│   ├── 01-system.sh            # UFW firewall, earlyoom, paccache, reflector, Snapper + grub-btrfs, paru
+│   ├── tui.sh                  # Charmbracelet gum helpers + pure-Bash ANSI fallbacks + progress bar
+│   ├── chroot.sh               # Chroot setup: locale, user, Plymouth, mkinitcpio (LUKS/Btrfs), Limine/GRUB
+│   ├── 01-system.sh            # UFW firewall, earlyoom, paccache, reflector, Snapper + baseline snapshot, paru
 │   ├── 02-hardware.sh          # Mesa/Vulkan/VA-API, PipeWire, power profiles, Bluetooth, CUPS, logind
 │   ├── 03-desktop.sh           # greetd+tuigreet, Hyprland, Quickshell, Qt6, apps, fonts, theming
-│   ├── 04-dotfiles.sh          # Deploys configs into ~/.config and ~/.bashrc
+│   ├── 04-dotfiles.sh          # Deploys configs into ~/.config, ~/.local/bin, and applies active theme
 │   ├── 05-optional.sh          # Sudoless Docker + optional gaming, dev, and QEMU/KVM stacks
 │   └── check.sh                # Syntax & schema checker (bash, shellcheck, JSON, XML, TOML, qmllint)
 └── dotfiles/
@@ -89,12 +109,29 @@ cd ArchLinuxSetup
 
 Optionally edit `config.env` beforehand (e.g., set `USERNAME`, `TIMEZONE`, `REFLECTOR_COUNTRIES`). Any empty field will be prompted interactively.
 
-### 3. Run Stage 1 (Base System)
+### 3. Preview or Run Stage 1 (Base System)
+You can preview the interactive `gum` TUI wizard and simulated dashboard safely on any machine first:
 ```bash
 chmod +x install.sh
+./install.sh --dry-run
+```
+On the Arch Linux Live ISO, run the real installer as root:
+```bash
 ./install.sh
 ```
-`install.sh` will ask for confirmation (`WIPE /dev/...`) before touching any disk, install the base system + dual kernels (`linux` and `linux-lts`) + GRUB, and stage Stage 2 in your new user's home directory.
+`install.sh` guides you through user/disk/bootloader (`limine` or `grub`), optional **LUKS2 encryption**, and initial theme selection, confirms `WIPE /dev/...` before touching any disk, installs the base system + dual kernels (`linux` and `linux-lts`) + Plymouth, and stages Stage 2 in your new user's home directory.
+
+### Optional: Build & Test in a Full QEMU/KVM UEFI VM (`iso/`)
+Run the one-shot VM setup script on your Arch machine (installs `archiso`, `squashfs-tools`, `qemu-desktop`, `edk2-ovmf`, `gum`, `shellcheck`, builds the pre-baked ISO, creates a 40 GB virtual disk + UEFI NVRAM, and launches the VM):
+```bash
+./iso/setup-vm.sh
+```
+In the VM installer, pick `/dev/vda` as the target disk. After installation finishes (`poweroff` inside the VM), boot the installed OS directly from disk (no ISO attached) to test Plymouth -> `greetd` -> Hyprland -> Quickshell:
+```bash
+./iso/test-iso.sh --disk     # Boot installed VM disk
+./iso/test-iso.sh --reset    # Wipe VM disk for a fresh install test
+```
+The built ISO pre-bakes `arkyon-root.sfs` so `install.sh` runs completely offline in a single stage and boots straight from Plymouth into your Arkyon Hyprland desktop.
 
 ### 4. Reboot & Run Stage 2
 Remove the USB drive and run:
@@ -118,6 +155,7 @@ You can also run individual Stage 2 modules anytime:
 | --- | --- |
 | `Super + Return` | Open **Alacritty** terminal |
 | `Super + Space` | Open **Quickshell App Launcher** |
+| `Super + Alt + Space` | Open **Arkyon Menu** (Style, Trigger, Setup, Install, Update, System) |
 | `Super + V` | Open **Quickshell Clipboard History** (`cliphist`) |
 | `Super + N` | Toggle **Quickshell Notification Center** |
 | `Super + C` | Toggle **Quickshell Control Center** (Wi-Fi, BT, Media, Night Light) |

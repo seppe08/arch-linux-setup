@@ -1,0 +1,10 @@
+#!/bin/bash
+
+export ARKYON_PATH="${ARKYON_PATH:-/usr/share/arkyon}"
+
+# arkyon:summary=Overwrite the user config for the Plymouth drive decryption and boot sequence with the Arkyon default and rebuild it.
+# arkyon:requires-sudo=true
+
+# Reuse the fixed-file publisher so root never resolves the source checkout or
+# follows a destination symlink while restoring the packaged assets.
+exec "$ARKYON_PATH/bin/arkyon-plymouth-set" --refresh-default

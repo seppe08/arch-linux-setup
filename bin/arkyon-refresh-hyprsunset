@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# arkyon:summary=Overwrite the user config for hyprsunset with the Arkyon default and restart the service.
+
+arkyon-refresh-config hypr/hyprsunset.conf
+arkyon-restart-hyprsunset

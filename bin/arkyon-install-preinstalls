@@ -1,0 +1,40 @@
+#!/bin/bash
+
+# arkyon:summary=Restore the preinstalled Arkyon applications (web apps, TUIs, and selected packages).
+# arkyon:requires-sudo=true
+
+if gum confirm --affirmative "$(arkyon-i18n common.yes)" --negative "$(arkyon-i18n common.no)" "$(arkyon-i18n preinstalls.confirmRestore)"; then
+  echo -e "Restoring preinstalled Arkyon applications...\n"
+
+  # Recreates the shipped .desktop launchers (web apps and TUIs).
+  arkyon-refresh-applications || exit 1
+
+  # Re-enable Arkyon's default mise tools for this user and rebuild their shims.
+  if ! arkyon-mise-default-tools enable; then
+    echo -e "\nCould not restore mise tools. Preinstalls remain marked as removed."
+    exit 1
+  fi
+
+  # Mirrors the list in arkyon-remove-preinstalls; both track arkyon-base.packages
+  if ! arkyon-pkg-add \
+     \
+    cliamp \
+    libreoffice-fresh \
+    pinta \
+    obsidian \
+    moonlight-qt \
+     \
+    monologue \
+     \
+     \
+    hype \
+    signed; then
+    echo -e "\nPreinstalls are still marked as removed. Fix the errors above and try again."
+    exit 1
+  fi
+
+  # Last, so a failure above leaves the opt-out intact rather than restoring
+  # keybindings for apps that never came back
+  rm -f ~/.local/state/arkyon/preinstalls-removed
+  arkyon-restart-hyprctl
+fi

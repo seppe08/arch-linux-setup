@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# arkyon:summary=Clear the shell update indicator after an update
+# arkyon:hidden=true
+
+# arkyon-update now clears the indicator itself. This stays for an update
+# started by an older arkyon-update: its pipeline was parsed before the
+# upgrade replaced it, and still calls this right after a full upgrade that
+# went through, so there is nothing left for the indicator to show.
+arkyon-shell -q arkyon.system-update clear

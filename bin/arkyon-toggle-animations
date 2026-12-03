@@ -1,0 +1,22 @@
+#!/bin/bash
+
+# arkyon:summary=Toggle animations, blur and shadows, which are slow without a GPU
+# arkyon:args=[toggle|on|off]
+# arkyon:examples=arkyon toggle animations | arkyon toggle animations off | arkyon toggle animations on
+
+# The flag records animations being off, so on and off swap on the way through.
+case ${1:-toggle} in
+toggle) arkyon-hyprland-toggle no-animations toggle ;;
+on) arkyon-hyprland-toggle no-animations off ;;
+off) arkyon-hyprland-toggle no-animations on ;;
+*)
+  echo "Usage: arkyon-toggle-animations [toggle|on|off]" >&2
+  exit 1
+  ;;
+esac
+
+if arkyon-hyprland-toggle-enabled no-animations; then
+  arkyon-notification-send -g 󰗘 "$(arkyon-i18n animations.disabled)"
+else
+  arkyon-notification-send -g 󰗘 "$(arkyon-i18n animations.enabled)"
+fi

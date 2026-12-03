@@ -1,0 +1,16 @@
+#!/bin/bash
+
+export ARKYON_PATH="${ARKYON_PATH:-/usr/share/arkyon}"
+
+# arkyon:summary=Overwrite all the user Hyprland Lua configs in ~/.config/hypr with the Arkyon defaults.
+
+arkyon-refresh-config hypr/.luarc.json
+arkyon-refresh-config hypr/autostart.lua
+arkyon-refresh-config hypr/bindings.lua
+arkyon-refresh-config hypr/input.lua
+arkyon-refresh-config hypr/looknfeel.lua
+arkyon-refresh-config hypr/hyprland.lua
+arkyon-refresh-config hypr/monitors.lua
+
+mkdir -p ~/.local/state/arkyon/toggles/hypr
+cp "$ARKYON_PATH/default/hypr/toggles/flags.lua" ~/.local/state/arkyon/toggles/hypr/

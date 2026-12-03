@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stage 2 - Module 03: Hyprland compositor, login manager (greetd+tuigreet), Quickshell, apps, fonts & themes.
+# Stage 2 - Module 03: Hyprland compositor, SDDM login manager, Quickshell, apps, fonts & themes.
 
 set -euo pipefail
 
@@ -9,20 +9,50 @@ source "${REPO_DIR}/scripts/lib.sh"
 load_config "${REPO_DIR}"
 
 setup_login_manager() {
-    log_info "Installing and configuring greetd + tuigreet..."
-    install_pacman_pkgs greetd greetd-tuigreet
+    log_info "Installing and configuring SDDM (arkyon theme + Wayland Hyprland greeter)..."
+    install_pacman_pkgs sddm qt6-multimedia uwsm
 
-    sudo mkdir -p /etc/greetd
-    cat <<'EOF' | sudo tee /etc/greetd/config.toml >/dev/null
-[terminal]
-vt = 1
+    sudo mkdir -p /etc/sddm.conf.d /var/lib/sddm /usr/share/sddm/themes/arkyon /usr/share/wayland-sessions
+    sudo cp -a "${REPO_DIR}/dotfiles/arkyon-default/sddm/arkyon/." /usr/share/sddm/themes/arkyon/
+    sudo cp -f "${REPO_DIR}/dotfiles/arkyon-default/sddm/hyprland.lua" /usr/share/sddm/hyprland.lua
+    sudo cp -a "${REPO_DIR}/dotfiles/arkyon-default/wayland-sessions/." /usr/share/wayland-sessions/
 
-[default_session]
-command = "tuigreet --time --remember --remember-session --asterisks --cmd start-hyprland"
-user = "greeter"
+    cat <<'EOF' | sudo tee /etc/sddm.conf.d/10-wayland.conf >/dev/null
+[General]
+DisplayServer=wayland
+
+[Wayland]
+CompositorCommand=start-hyprland -- --config /usr/share/sddm/hyprland.lua
 EOF
 
-    enable_system_services greetd.service
+    cat <<'EOF' | sudo tee /etc/sddm.conf.d/99-arkyon-login.conf >/dev/null
+[Theme]
+Current=arkyon
+
+[Users]
+RememberLastUser=true
+RememberLastSession=true
+EOF
+
+    if [[ "${ENABLE_AUTOLOGIN:-true}" == "true" ]]; then
+        cat <<EOF | sudo tee /etc/sddm.conf.d/autologin.conf >/dev/null
+[Autologin]
+User=${USER}
+Session=arkyon.desktop
+EOF
+    else
+        sudo rm -f /etc/sddm.conf.d/autologin.conf
+    fi
+
+    cat <<EOF | sudo tee /var/lib/sddm/state.conf >/dev/null
+[Last]
+Session=arkyon.desktop
+User=${USER}
+EOF
+    sudo chown -R sddm:sddm /var/lib/sddm 2>/dev/null || true
+
+    sudo systemctl disable greetd.service 2>/dev/null || true
+    enable_system_services sddm.service
 }
 
 setup_hyprland_stack() {
@@ -30,48 +60,59 @@ setup_hyprland_stack() {
     install_pacman_pkgs \
         hyprland \
         hyprpolkitagent \
-        hyprland-qt-support \
+        hyprland-guiutils \
         xdg-desktop-portal-hyprland \
         xdg-desktop-portal-gtk \
         quickshell \
         qt6-base \
         qt6-declarative \
+        qt6-multimedia \
         qt6-svg \
         qt6-imageformats \
-        qt5-wayland \
         qt6-wayland \
         hyprlock \
         hypridle \
         hyprsunset \
         hyprpicker \
-        wf-recorder \
-        swww \
         libnotify \
         wl-clipboard \
         cliphist \
         grim \
         slurp \
-        satty
+        ffmpeg \
+        imagemagick \
+        tesseract \
+        tesseract-data-eng \
+        zbar \
+        jq \
+        socat \
+        udiskie
 }
 
 setup_user_apps() {
     log_info "Installing user applications, CLI utilities, fonts, and themes..."
     install_pacman_pkgs \
         alacritty \
+        foot \
+        chromium \
         xdg-terminal-exec \
         xdg-user-dirs \
         nautilus \
-        loupe \
+        evince \
+        imv \
+        mpv \
         gvfs \
         gvfs-mtp \
+        gvfs-smb \
         file-roller \
         neovim \
         ripgrep \
         fd \
-        vlc \
-        vlc-plugins-base \
-        vlc-plugins-extra \
-        vlc-gui-qt \
+        fzf \
+        lazygit \
+        tmux \
+        fastfetch \
+        gum \
         bash-completion \
         starship \
         btop \
@@ -79,41 +120,23 @@ setup_user_apps() {
         bat \
         unzip \
         p7zip \
-        unrar \
         man-db \
         man-pages \
         noto-fonts \
         noto-fonts-cjk \
         noto-fonts-emoji \
-        inter-font \
-        adobe-source-serif-fonts \
+        ttf-jetbrains-mono-nerd \
         otf-geist-mono-nerd \
         ttf-nerd-fonts-symbols \
         ttf-nerd-fonts-symbols-mono \
+        woff2-font-awesome \
         adw-gtk-theme \
+        gnome-themes-extra \
         papirus-icon-theme \
         qt5ct \
         qt6ct
 
-    if [[ "${INSTALL_AUR:-true}" == "true" ]]; then
-        install_aur_pkgs brave-bin
-    else
-        log_warn "INSTALL_AUR is not 'true'; skipping Brave Browser (brave-bin)."
-    fi
-
-    log_info "Installing Antigravity CLI (agy)..."
-    if command -v agy >/dev/null 2>&1 || [[ -x "${HOME}/.local/bin/agy" ]]; then
-        log_ok "Antigravity CLI (agy) is already installed."
-    else
-        if curl -fsSL https://antigravity.google/cli/install.sh | bash; then
-            log_ok "Antigravity CLI (agy) installed."
-        else
-            log_warn "Antigravity CLI installation failed; install later via: curl -fsSL https://antigravity.google/cli/install.sh | bash"
-        fi
-    fi
-
     xdg-user-dirs-update || true
-    xdg-settings set default-web-browser brave-browser.desktop 2>/dev/null || true
 }
 
 setup_login_manager

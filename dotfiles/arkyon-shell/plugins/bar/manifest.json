@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "arkyon.bar",
+  "name": "Bar",
+  "version": "1.0.0",
+  "author": "Arkyon",
+  "description": "Status bar with widgets",
+  "kinds": [
+    "bar"
+  ],
+  "entryPoints": {
+    "bar": "Bar.qml"
+  }
+}

@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# arkyon:summary=Toggle notification do-not-disturb mode
+
+state=$(arkyon-shell notifications toggleDnd 2>/dev/null || echo "")
+arkyon-shell -q arkyon.indicators refresh

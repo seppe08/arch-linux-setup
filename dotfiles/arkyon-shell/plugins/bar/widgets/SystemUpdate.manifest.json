@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "arkyon.system-update",
+  "name": "Arkyon update",
+  "version": "1.0.0",
+  "author": "Arkyon",
+  "description": "Indicates available Arkyon updates",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "SystemUpdate.qml"
+  },
+  "barWidget": {
+    "displayName": "Arkyon update",
+    "description": "Indicates available Arkyon updates",
+    "category": "System",
+    "allowMultiple": false
+  }
+}

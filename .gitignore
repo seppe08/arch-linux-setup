@@ -1,6 +1,31 @@
-# Installer logs, temporary files, and local VM images
+# Installer logs, state, and temporary runtime artifacts
 *.log
+*.tmp
+*.bak
+*.orig
 .install-state/
+.DS_Store
+
+# ISO builder workspaces, output ISOs, and QEMU/KVM VM images
 vm/
+iso/work/
+iso/out/
+iso/vm/
+*.iso
+*.qcow2
+*.img
+*.raw
+*.sfs
+*.vmdk
+OVMF_VARS*.fd
+
+# Python, editor, and shell runtime caches
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.venv/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

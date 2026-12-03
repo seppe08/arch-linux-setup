@@ -1,0 +1,32 @@
+#!/bin/bash
+
+export ARKYON_PATH="${ARKYON_PATH:-/usr/share/arkyon}"
+
+# arkyon:summary=Print the active Arkyon package channel
+
+set -euo pipefail
+
+# Dev is a linked source checkout: ARKYON_PATH points somewhere other than
+# the package-backed install at /usr/share/arkyon. This takes precedence over
+# the package channels, since the checkout overrides whatever is installed.
+if [[ $ARKYON_PATH != "/usr/share/arkyon" ]]; then
+  echo dev
+  exit 0
+fi
+
+# arkyon-dev / arkyon-settings-dev are only shipped from the edge package
+# repo, so their presence alone means edge. arkyon / arkyon-settings come
+# from either the stable or rc mirror, distinguished by arkyon-version-channel
+# (which reports the mirror as its first token).
+if pacman -Q arkyon-dev arkyon-settings-dev >/dev/null 2>&1; then
+  echo edge
+elif pacman -Q arkyon arkyon-settings >/dev/null 2>&1; then
+  channel=$(arkyon-version-channel 2>/dev/null | awk '{ print $1 }')
+  case "$channel" in
+    stable) echo stable ;;
+    rc) echo rc ;;
+    *) echo unknown ;;
+  esac
+else
+  echo unknown
+fi

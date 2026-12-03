@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# arkyon:summary=Dismiss a notification by summary substring. Used by the first-run notifications to dismiss them after clicking for action.
+# arkyon:args=<summary>
+
+if (($# == 0)); then
+  echo "Usage: arkyon-notification-dismiss <summary>"
+  exit 1
+fi
+
+arkyon-shell -q notifications dismiss "$1"

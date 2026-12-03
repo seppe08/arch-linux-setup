@@ -1,0 +1,11 @@
+#!/bin/bash
+
+export ARKYON_PATH="${ARKYON_PATH:-/usr/share/arkyon}"
+
+# arkyon:summary=Display the Arkyon logo in the terminal using green color.
+
+clear
+echo -e "\033[32m"
+cat <$ARKYON_PATH/logo.txt
+echo -e "\033[0m"
+echo

@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# arkyon:summary=Cycle to the next media source and transfer playback when the current source is playing
+# arkyon:args=[next|previous]
+# arkyon:examples=arkyon audio source switch | arkyon-audio-source-switch previous
+
+direction="${1:-next}"
+
+case "$direction" in
+  next)
+    arkyon-shell media sourceSwitch
+    ;;
+  previous)
+    arkyon-shell media sourceSwitchPrevious
+    ;;
+  *)
+    echo "Usage: arkyon-audio-source-switch [next|previous]" >&2
+    exit 1
+    ;;
+esac

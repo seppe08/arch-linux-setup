@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# arkyon:summary=Open Voxtype configuration
+
+set -e
+
+arkyon-launch-floating-terminal-with-presentation "voxtype configure"
+arkyon-restart-shell

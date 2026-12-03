@@ -26,3 +26,6 @@ opt.undofile = true
 opt.updatetime = 250
 opt.splitright = true
 opt.splitbelow = true
+
+-- Apply active Arkyon palette if present
+pcall(require, "theme")

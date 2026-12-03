@@ -7,6 +7,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/lib.sh
 source "${SCRIPT_DIR}/scripts/lib.sh"
+# shellcheck source=scripts/tui.sh
+source "${SCRIPT_DIR}/scripts/tui.sh"
 
 LOG_FILE="${SCRIPT_DIR}/install-stage2.log"
 exec > >(tee -a "${LOG_FILE}") 2>&1
@@ -50,12 +52,14 @@ run_module() {
     local module_path="$1"
     [[ -f "${module_path}" ]] || die "Module not found: ${module_path}"
     log_section "Running $(basename "${module_path}")"
-    # Export REPO_DIR so modules know where config.env and dotfiles/ live
+    # Export REPO_DIR so modules know where config.env, themes/, and dotfiles/ live
     REPO_DIR="${SCRIPT_DIR}" bash "${module_path}"
 }
 
 main() {
+    tui_init_console
     load_config "${SCRIPT_DIR}"
+    tui_banner "${SCRIPT_DIR}" "Arkyon  •  Stage 2 Desktop & Hardware Provisioning"
     ensure_non_root_with_sudo
     ensure_network
 
@@ -68,23 +72,27 @@ main() {
     )
 
     if [[ $# -gt 0 ]]; then
-        local target
+        local target idx=1 total=$#
         for target in "$@"; do
+            tui_progress_bar "${idx}" "${total}" "Module: ${target}"
             run_module "${SCRIPT_DIR}/scripts/${target}"
+            ((idx++))
         done
     else
-        local mod
+        local mod idx=1 total=${#modules[@]}
         for mod in "${modules[@]}"; do
+            tui_progress_bar "${idx}" "${total}" "Module: $(basename "${mod}")"
             run_module "${mod}"
+            ((idx++))
         done
     fi
 
     rm -f "${HOME}/.arch-setup-pending"
-    log_section "Stage 2 Complete!"
-    log_ok "Your Arch Linux + Hyprland laptop environment is ready."
-    echo
-    log_info "Recommended next step: reboot into greetd/Hyprland:"
-    log_info "  sudo reboot"
+    tui_summary_card "Arkyon Stage 2 Complete!" \
+        "Arkyon (Arch + Hyprland + Quickshell) is ready." \
+        "Theme applied : ${THEME_PRESET:-tokyo-night} (change anytime via 'arkyon-theme-set' or Super+Ctrl+T)" \
+        "Quick menu    : Run 'arkyon-menu' or press Super+Space" \
+        "Next step     : sudo reboot"
 }
 
 main "$@"

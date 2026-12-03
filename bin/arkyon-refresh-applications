@@ -1,0 +1,15 @@
+#!/bin/bash
+
+export ARKYON_PATH="${ARKYON_PATH:-/usr/share/arkyon}"
+
+# arkyon:summary=Ensure default application launchers are installed.
+
+# Copy .desktop declarations
+mkdir -p ~/.local/share/applications
+cp "$ARKYON_PATH"/applications/*.desktop ~/.local/share/applications/
+
+if arkyon-cmd-present alacritty; then
+  cp "$ARKYON_PATH/default/alacritty/Alacritty.desktop" ~/.local/share/applications/
+fi
+
+update-desktop-database ~/.local/share/applications

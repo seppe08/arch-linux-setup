@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# arkyon:summary=Show the current battery status notification
+
+arkyon-notification-send -g 󰁹 -u low "$(arkyon-battery-status)"

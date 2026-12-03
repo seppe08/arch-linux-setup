@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# arkyon:summary=Prompt for confirmation before starting an update
+
+gum style --border normal --padding "1 2" \
+  "$(arkyon-i18n update.ready)" \
+  "" \
+  "• $(arkyon-i18n update.cannotStop)" \
+  "• $(arkyon-i18n update.connectPower)" \
+  "" \
+  "$(arkyon-i18n update.whatsNew "https://github.com/omacom/arkyon/releases/latest")"
+
+echo
+
+if ! gum confirm --affirmative "$(arkyon-i18n common.yes)" --negative "$(arkyon-i18n common.no)" "$(arkyon-i18n update.continue)"; then
+  echo "Update cancelled"
+  exit 1
+fi

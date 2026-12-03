@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# arkyon:summary=Toggle a full screen desktop: hide the top bar and remove the window gaps together
+# arkyon:args=[toggle|on|off]
+# arkyon:examples=arkyon toggle fullscreen desktop | arkyon toggle fullscreen desktop off | arkyon toggle fullscreen desktop on
+
+ACTION="${1:-toggle}"
+
+case $ACTION in
+  toggle|"")
+    # Only leave full screen when both halves are already in it, so a lone bar
+    # or a lone gap toggle is pulled into line rather than flipped away.
+    if arkyon-toggle-enabled bar-off && arkyon-hyprland-toggle-enabled window-no-gaps; then
+      ACTION="off"
+    else
+      ACTION="on"
+    fi
+    ;;
+  on|off) ;;
+  *)
+    echo "Usage: arkyon-toggle-fullscreen-desktop [toggle|on|off]" >&2
+    exit 1
+    ;;
+esac
+
+arkyon-toggle-bar "$ACTION"
+arkyon-hyprland-toggle window-no-gaps "$ACTION"

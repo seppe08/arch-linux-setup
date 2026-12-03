@@ -1,0 +1,11 @@
+#!/bin/bash
+
+export ARKYON_PATH="${ARKYON_PATH:-/usr/share/arkyon}"
+
+# arkyon:summary=Restore the default Arkyon Plymouth boot theme and SDDM login screen
+# arkyon:requires-sudo=true
+
+set -euo pipefail
+
+"$ARKYON_PATH/bin/arkyon-refresh-plymouth"
+"$ARKYON_PATH/bin/arkyon-refresh-sddm"

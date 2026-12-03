@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# arkyon:summary=Toggle suspend availability in the system menu
+
+if arkyon-sleep-disabled; then
+  arkyon-notification-send -g 󰒲 "$(arkyon-i18n suspend.turnedOffOnMachine)"
+  exit 0
+fi
+
+arkyon-toggle suspend-off
+
+if arkyon-toggle-enabled suspend-off; then
+  arkyon-notification-send -g 󰒲 "$(arkyon-i18n suspend.removedFromMenu)"
+else
+  arkyon-notification-send -g 󰒲 "$(arkyon-i18n suspend.availableInMenu)"
+fi

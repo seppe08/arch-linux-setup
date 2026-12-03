@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# arkyon:summary=Overwrite the user tmux config with the Arkyon default and reload tmux.
+
+arkyon-refresh-config tmux/tmux.conf
+arkyon-restart-tmux

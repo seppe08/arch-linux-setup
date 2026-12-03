@@ -1,0 +1,9 @@
+#!/bin/bash
+
+# arkyon:summary=Install Emacs with Arkyon theme and font integration via the arkyon-emacs AUR package
+
+echo "Installing Emacs..."
+arkyon-pkg-aur-add arkyon-emacs && arkyon-install-emacs
+
+# emacsclient opens a frame on the running daemon, not a second Emacs
+setsid uwsm-app -- gtk-launch emacsclient >/dev/null 2>&1 &
