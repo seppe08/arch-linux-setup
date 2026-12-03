@@ -101,6 +101,17 @@ setup_user_apps() {
         log_warn "INSTALL_AUR is not 'true'; skipping Brave Browser (brave-bin)."
     fi
 
+    log_info "Installing Antigravity CLI (agy)..."
+    if command -v agy >/dev/null 2>&1 || [[ -x "${HOME}/.local/bin/agy" ]]; then
+        log_ok "Antigravity CLI (agy) is already installed."
+    else
+        if curl -fsSL https://antigravity.google/cli/install.sh | bash; then
+            log_ok "Antigravity CLI (agy) installed."
+        else
+            log_warn "Antigravity CLI installation failed; install later via: curl -fsSL https://antigravity.google/cli/install.sh | bash"
+        fi
+    fi
+
     xdg-user-dirs-update || true
     xdg-settings set default-web-browser brave-browser.desktop 2>/dev/null || true
 }

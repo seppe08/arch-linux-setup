@@ -31,6 +31,10 @@ hl.monitor({
 })
 
 -- Environment Variables
+local currentPath = os.getenv("PATH") or "/usr/local/bin:/usr/bin"
+if home ~= "" and not string.find(":" .. currentPath .. ":", ":" .. home .. "/.local/bin:", 1, true) then
+    hl.env("PATH", home .. "/.local/bin:" .. currentPath)
+end
 hl.env("XCURSOR_THEME", "Adwaita")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")

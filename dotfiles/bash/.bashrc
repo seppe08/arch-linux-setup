@@ -7,6 +7,12 @@ export EDITOR=nvim
 export VISUAL=nvim
 export PAGER=less
 
+# Ensure user-local binaries (e.g., Antigravity CLI 'agy', health agent) are in PATH
+case ":${PATH}:" in
+    *":${HOME}/.local/bin:"*) ;;
+    *) export PATH="${HOME}/.local/bin:${PATH}" ;;
+esac
+
 # History hygiene
 HISTSIZE=10000
 HISTFILESIZE=20000
