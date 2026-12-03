@@ -1,0 +1,7 @@
+[Unit]
+Description=Arch Health & Failure-Watcher Agent
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/arch-health-agent --watch

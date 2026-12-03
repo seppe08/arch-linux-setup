@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodic Arch Health & Failure-Watcher Check
+
+[Timer]
+OnBootSec=45s
+OnUnitActiveSec=3min
+Unit=arch-health-agent.service
+
+[Install]
+WantedBy=timers.target

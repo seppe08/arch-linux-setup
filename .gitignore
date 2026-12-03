@@ -1,0 +1,6 @@
+# Installer logs, temporary files, and local VM images
+*.log
+.install-state/
+vm/
+__pycache__/
+*.pyc

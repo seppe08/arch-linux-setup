@@ -1,0 +1,12 @@
+[
+  {
+    "tab": "Custom",
+    "items": [
+      {
+        "action": "Example Custom Entry",
+        "combo": "SUPER + ?",
+        "desc": "Add your own tabs/shortcuts in ~/.config/hypr/custom-cheatsheet.json"
+      }
+    ]
+  }
+]
